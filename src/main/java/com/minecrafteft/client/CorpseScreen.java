@@ -73,7 +73,7 @@ public final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
         limit=Math.max(0,content-heightOfPane()+4);
         scroll=Mth.clamp(scroll,0,limit);
         int x=left()+3,y=top()+2-scroll;
-        hits.clear();grids.clear();LoadoutPanel.box(g,left(),top(),PANE_W,heightOfPane());
+        hits.clear();grids.clear();InventoryFrame.panel(g,left(),top(),PANE_W,heightOfPane());
         g.enableScissor((int)Math.ceil(ox+(left()+1)*scale),(int)Math.ceil(oy+(top()+1)*scale),
                 (int)Math.floor(ox+(left()+PANE_W-6)*scale),(int)Math.floor(oy+(top()+heightOfPane()-1)*scale));
         try {
@@ -81,14 +81,14 @@ public final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
             fixed(g,CorpseInventory.DOGTAG,x+32,y+14,40,40,"dogtag");
             if(statusOpen) StatusPresentation.list(g,deathStatus,x,y+100,72,47,statusScroll,inside(mx,my)?mx:Integer.MIN_VALUE,my,scale,ox,oy);
             else {
-                LoadoutPanel.box(g,x,y+100,72,47);
+                InventoryFrame.panel(g,x,y+100,72,47);
                 LoadoutPanel.small(g,Component.translatable("corpse.minecrafteft.dead").getString(),x+4,y+104,.65F,0xFFE29B99);
                 g.fill(x+4,y+119,x+68,y+120,0xFFE29B99);
                 double max=menu.body==null?100:menu.body.appearance().getDouble("MaxHealth");
                 LoadoutPanel.small(g,String.format(Locale.ROOT,"0.0 / %.0f",max),x+4,y+132,.7F,0xFFDBE3E8);
                 StatusPresentation.button(g,x+62,y+104,false);
             }
-            LoadoutPanel.box(g,x+75,y+14,85,133);
+            InventoryFrame.panel(g,x+75,y+14,85,133);
             if (y+147>top() && y+14<top()+heightOfPane()) CorpseRenderer.preview(g,menu.body,x+117,y+141,55);
             String[] armor={"head","chest","legs","feet"};
             for(int i=0;i<4;i++) fixed(g,39-i,x+164,y+14+i*34,48,31,armor[i]);
@@ -132,7 +132,7 @@ public final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
     }
     private void tile(GuiGraphics g,Slot slot,ItemStack item,int x,int y,int w,int h,String key,boolean gridPreview) {
         if(y+h<=top() || y>=top()+heightOfPane()) return;
-        LoadoutPanel.box(g,x,y,w,h);
+        InventoryFrame.panel(g,x,y,w,h);
         var hit=new Hit(slot,x,y,w,h);
         if(slot!=null) {
             hits.add(hit);
@@ -155,7 +155,7 @@ public final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
         for(int i=0;i<size.cells();i++) {
             int cx=x+i%size.width()*18,cy=y+i/size.width()*18;
             if (cy+18>top() && cy<top()+heightOfPane()) {
-                LoadoutPanel.box(g,cx,cy,18,18);
+                InventoryFrame.panel(g,cx,cy,18,18);
                 hits.add(new Hit(slots.get(i),cx,cy,18,18));
             }
         }

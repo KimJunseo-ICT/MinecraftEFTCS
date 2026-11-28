@@ -31,7 +31,7 @@ public final class ProfileView {
     void draw(GuiGraphics g,int x,int y,int mouseX,int mouseY,double scale,double ox,double oy) {
         this.x=x;this.y=y;var player=Minecraft.getInstance().player;if(player==null) return;
         var row=data(player);int level=Math.max(1,row.getInt("Level")),rank=Math.min(5,(level-1)/10);
-        LoadoutPanel.box(g,x+12,y+28,180,236);
+        InventoryFrame.panel(g,x+12,y+28,180,236);
         var texture=ResourceLocation.fromNamespaceAndPath("minecrafteft","textures/gui/menu/"+(rank+1)+"_level.png");
         int textureWidth=rank<3?340:345,textureHeight=rank<3?330:340;
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
@@ -55,7 +55,7 @@ public final class ProfileView {
             }
         }
         centered(g,model,x+102,y+251,160,.65F);
-        LoadoutPanel.box(g,x+202,y+28,394,66);
+        InventoryFrame.panel(g,x+202,y+28,394,66);
         text(g,tr("overview"),x+212,y+35,.8F,0xFFDCE7EF);
         long created=row.getLong("CreatedAt");
         String[] headlines={tr("age"),tr("survival"),tr("playtime")};
@@ -63,7 +63,7 @@ public final class ProfileView {
         for(int i=0;i<3;i++) {
             int cx=x+211+i*128;text(g,headlines[i],cx,y+52,.65F,0xFF9BAFBC);text(g,values[i],cx,y+69,.85F,0xFFE4EDF1);
         }
-        LoadoutPanel.box(g,x+202,y+101,394,163);
+        InventoryFrame.panel(g,x+202,y+101,394,163);
         String date=created==0?"—":DateTimeFormatter.ofPattern("yyyy.MM.dd").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(created));
         g.enableScissor((int)Math.ceil(ox+(x+204)*scale),(int)Math.ceil(oy+(y+103)*scale),
                 (int)Math.floor(ox+(x+591)*scale),(int)Math.floor(oy+(y+262)*scale));
@@ -117,7 +117,7 @@ public final class ProfileView {
         text(g,value,Math.round(x-Minecraft.getInstance().font.width(value)*size/2),y,size,0xFFE4EDF1);
     }
     private static void button(GuiGraphics g,String value,int x,int y,int mx,int my) {
-        LoadoutPanel.box(g,x,y,13,13);if(mx>=x && mx<x+13 && my>=y && my<y+13) g.fill(x+1,y+1,x+12,y+12,0xFF456071);
+        InventoryFrame.panel(g,x,y,13,13);if(mx>=x && mx<x+13 && my>=y && my<y+13) g.fill(x+1,y+1,x+12,y+12,0xFF456071);
         text(g,value,x+4,y+3,.8F,0xFFE4EDF1);
     }
 }

@@ -54,11 +54,11 @@ public final class PortableBackpackScreen extends AbstractContainerScreen<Portab
         g.fill(leftPos+386,topPos+10,leftPos+387,topPos+280,0xFF46515A);
         LoadoutPanel.small(g,title.getString(),leftPos+408,topPos+10,Math.min(.85F,176F/Math.max(1,font.width(title))),0xFFE8EDF2);
         LoadoutPanel.small(g,"4 × 5",leftPos+408,topPos+26,.85F,0xFF9EABB5);
-        for(int i=0;i<20;i++) LoadoutPanel.box(g,gx()+i%4*18-1,gy()+i/4*18-1,18,18);
+        for(int i=0;i<20;i++) InventoryFrame.panel(g,gx()+i%4*18-1,gy()+i/4*18-1,18,18);
         for(int i=0;i<20;i++) {
             var stack=menu.contents.getStackInSlot(i);if(stack.isEmpty()) continue;
             int x=gx()+i%4*18,y=gy()+i/4*18,w=StashMenu.footprintWidth(stack)*18-2,h=StashMenu.footprintHeight(stack)*18-2;
-            LoadoutPanel.box(g,x-1,y-1,w+2,h+2);
+            InventoryFrame.panel(g,x-1,y-1,w+2,h+2);
             if(StashMenu.isGridItem(stack)) InventoryItemPreview.footprint(g,stack,x+1,y+1,w-2,h-2,false);
             else LoadoutPanel.stack(g,stack,x+1,y+1,w-2,h-2);
         }

@@ -15,8 +15,8 @@ final class MenuVitals {
         double hp=state==null?100:state.health(),fraction=hp/VitalState.MAX_HEALTH;
         double stamina=state==null?VitalState.MAX_STAMINA:state.stamina();
         int color=fraction>.5?0xFFB8D9BD:fraction>.2?0xFFE5C86B:0xFFEF615A;
-        LoadoutPanel.box(g,x,y,width,height);
-        int waveform=detailed?72:31,margin=detailed?8:5;
+        InventoryFrame.panel(g,x,y,width,height);
+        int waveform=detailed?Math.max(54,height*3/10):Math.max(22,height*3/8),margin=detailed?8:5;
         int traceX=x+margin,traceY=y+4,traceW=width-margin*2;
         g.fill(traceX,traceY,traceX+traceW,traceY+waveform,0xFF152029);
         String severity=switch(InventoryVitalWaveform.severity(fraction)) { case 0 -> "stable";case 1 -> "caution";default -> "danger"; };
@@ -30,23 +30,24 @@ final class MenuVitals {
             g.fill(traceX+i,Math.min(previous,top),traceX+i+1,Math.max(previous,bottom)+1,color);
             previous=baseline-(int)Math.round(amplitude*range.last());
         }
-        int numeric=y+(detailed?82:38),bar=y+(detailed?96:49);
+        int numeric=y+waveform+(detailed?14:9),bar=numeric+(detailed?15:10);
         if(detailed) VitalHud.icon(g,VitalHud.statusIcon("health"),x+10,numeric-2,12);
         centered(g,String.format(Locale.ROOT,"%.1f / %.0f",hp,VitalState.MAX_HEALTH),x+width/2,numeric,detailed?.85F:.7F);
         meter(g,x+margin,bar,traceW,detailed?12:8,fraction,color,detailed?.8F:.65F);
+        int staminaNumeric=bar+25,staminaBar=staminaNumeric+15;
         if(detailed) {
-            VitalHud.icon(g,VitalHud.statusIcon("stamina"),x+10,y+119,12);
-            centered(g,String.format(Locale.ROOT,"%.1f / %.0f",stamina,VitalState.MAX_STAMINA),x+width/2,y+121,.8F);
-            meter(g,x+margin,y+136,traceW,12,stamina/VitalState.MAX_STAMINA,0xFF328BFF,.8F);
+            VitalHud.icon(g,VitalHud.statusIcon("stamina"),x+10,staminaNumeric-2,12);
+            centered(g,String.format(Locale.ROOT,"%.1f / %.0f",stamina,VitalState.MAX_STAMINA),x+width/2,staminaNumeric,.8F);
+            meter(g,x+margin,staminaBar,traceW,12,stamina/VitalState.MAX_STAMINA,0xFF328BFF,.8F);
         }
-        row(g,"energy",state==null?100:state.energy(),x+margin,y+(detailed?160:62),traceW,detailed?10:6,0xFFE7CE77,detailed?.75F:.55F);
-        row(g,"hydration",state==null?100:state.hydration(),x+margin,y+(detailed?179:74),traceW,detailed?10:6,0xFF71C5FF,detailed?.75F:.55F);
+        row(g,"energy",state==null?100:state.energy(),x+margin,detailed?staminaBar+26:y+height-20,traceW,detailed?10:6,0xFFE7CE77,detailed?.75F:.55F);
+        row(g,"hydration",state==null?100:state.hydration(),x+margin,detailed?staminaBar+46:y+height-8,traceW,detailed?10:6,0xFF71C5FF,detailed?.75F:.55F);
         if(detailed) {
             int bpm=(int)Math.round(InventoryVitalWaveform.nominalBpm(fraction)+Math.sin(now*1.3)*2);
-            label(g,"temperature","36.6 °C",x+8,y+201);
-            label(g,"pulse",bpm+" BPM",x+width/2+3,y+201);
-            label(g,"infection","0 / 100",x+8,y+220);
-            label(g,"radiation","0 / 100",x+width/2+3,y+220);
+            label(g,"temperature","36.6 °C",x+8,y+height-40);
+            label(g,"pulse",bpm+" BPM",x+width/2+3,y+height-40);
+            label(g,"infection","0 / 100",x+8,y+height-20);
+            label(g,"radiation","0 / 100",x+width/2+3,y+height-20);
         }
     }
     private static void label(GuiGraphics g,String key,String value,int x,int y) {
