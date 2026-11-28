@@ -37,11 +37,11 @@ public final class LoadoutPanel {
         healthMouseX=mouseX;healthMouseY=mouseY;
         this.x=x;this.y=y;this.scale=scale;offsetX=ox;offsetY=oy;hits.clear();grids.clear();
         g.pose().pushPose();g.pose().translate(0,0,210);
-        g.fill(x+4,y+22,x+panelWidth(),y+HEIGHT-4,0xFF111820);
+        InventoryFrame.grid(g,x+4,y+22,panelWidth()-4,HEIGHT-26);
         if(renewed) drawRenewed(g,mouseX,mouseY);
         else {
         int characterX=x+(compact?12:98),characterWidth=compact?104:74,characterCenter=characterX+characterWidth/2;
-        box(g,characterX,y+28,characterWidth,144);scissor(g,characterX+1,y+29,characterX+characterWidth-1,y+171);
+        InventoryFrame.panel(g,characterX,y+28,characterWidth,144);scissor(g,characterX+1,y+29,characterX+characterWidth-1,y+171);
         try { InventoryScreen.renderEntityInInventoryFollowsMouse(g,characterCenter,y+165,59,characterCenter-mouseX,y+88-mouseY,slots.player); }
         finally { g.disableScissor(); }
         if(!compact) {
@@ -56,7 +56,7 @@ public final class LoadoutPanel {
         fixed(g,slots.melee,x+(compact?128:150),y+230,compact?36:68,34,"melee",mouseX,mouseY);
         }
         int rx=rightX();
-        box(g,rx+228,y+28,rightWidth(),bottom()-27);
+        InventoryFrame.panel(g,rx+228,y+28,rightWidth(),bottom()-27);
         var state=LoadoutState.of(slots.player);int bagHeight=state.backpack.size().height()*18;
         int bagTop=renewed?140:128;
         int secureTop=bagTop+Math.max(38,bagHeight)+6;
@@ -101,7 +101,7 @@ public final class LoadoutPanel {
             fixed(g,slots.melee,x+110,y+142,54,30,"melee",mx,my);
             fixed(g,slots.dogtag,x+116,y+184,48,48,"dogtag",mx,my);
         }
-        box(g,x+168,y+28,80,144);scissor(g,x+169,y+29,x+247,y+171);
+        InventoryFrame.panel(g,x+168,y+28,80,144);scissor(g,x+169,y+29,x+247,y+171);
         try { InventoryScreen.renderEntityInInventoryFollowsMouse(g,x+208,y+165,59,x+208-mx,y+88-my,slots.player); }
         finally { g.disableScissor(); }
         String[] armor={"head","chest","legs","feet"};
@@ -120,7 +120,7 @@ public final class LoadoutPanel {
                 (int)Math.floor(offsetX+right*scale),(int)Math.floor(offsetY+bottom*scale));
     }
     private void fixed(GuiGraphics g,Slot slot,int x,int y,int w,int h,String label,int mx,int my) {
-        box(g,x,y,w,h);
+        InventoryFrame.panel(g,x,y,w,h);
         String caption=Component.translatable("loadout.minecrafteft."+label).getString();
         String key=keyFor(label);
         var font=Minecraft.getInstance().font;
@@ -148,7 +148,7 @@ public final class LoadoutPanel {
         };
     }
     private void cell(GuiGraphics g,Slot slot,int x,int y,int w,int h,int mx,int my) {
-        box(g,x-1,y-1,w+2,h+2);Hit hit=new Hit(slot,x,y,w,h);hits.add(hit);
+        InventoryFrame.panel(g,x-1,y-1,w+2,h+2);Hit hit=new Hit(slot,x,y,w,h);hits.add(hit);
         if(hit.contains(mx,my)) g.fill(x,y,x+w,y+h,0x405A8095);
         stack(g,slot.getItem(),x+1,y+1,w-2,h-2);
     }
@@ -156,14 +156,14 @@ public final class LoadoutPanel {
         var size=grid.size();if(size.cells()==0) return;
         grids.add(new GridArea(grid,cells,gx,gy));
         for(int i=0;i<size.cells();i++) {
-            int cx=gx+i%size.width()*18,cy=gy+i/size.width()*18;box(g,cx-1,cy-1,18,18);
+            int cx=gx+i%size.width()*18,cy=gy+i/size.width()*18;InventoryFrame.panel(g,cx-1,cy-1,18,18);
             hits.add(new Hit(cells.get(i),cx,cy,16,16));
         }
         for(int i=0;i<size.cells();i++) {
             ItemStack item=grid.getStackInSlot(i);if(item.isEmpty()) continue;
             int cx=gx+i%size.width()*18,cy=gy+i/size.width()*18;
             int w=StashMenu.footprintWidth(item)*18-2,h=StashMenu.footprintHeight(item)*18-2;
-            box(g,cx-1,cy-1,w+2,h+2);
+            InventoryFrame.panel(g,cx-1,cy-1,w+2,h+2);
             if (StashMenu.isGridItem(item)) InventoryItemPreview.footprint(g,item,cx+1,cy+1,w-2,h-2,false);
             else stack(g,item,cx+1,cy+1,w-2,h-2);hits.add(new Hit(cells.get(i),cx,cy,w,h));
         }
@@ -234,7 +234,7 @@ public final class LoadoutPanel {
         double maximum=com.minecrafteft.vitals.VitalState.MAX_HEALTH,fraction=Math.max(0,Math.min(1,hp/maximum));
         int color=fraction>.5?0xFFB8D9BD:fraction>.2?0xFFE5C86B:0xFFEF615A;
         int innerWidth=74;
-        box(g,x,y,82,99);g.fill(x+4,y+4,x+78,y+44,0xFF152029);
+        InventoryFrame.panel(g,x,y,82,99);g.fill(x+4,y+4,x+78,y+44,0xFF152029);
         String status=switch(InventoryVitalWaveform.severity(fraction)) { case 0 -> "stable";case 1 -> "caution";default -> "danger"; };
         small(g,Component.translatable("screen.minecrafteft.vital_"+status).getString(),x+6,y+6,.55F,color);
         double now=net.minecraft.Util.getMillis()/1000D;

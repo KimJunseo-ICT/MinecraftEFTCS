@@ -89,8 +89,8 @@ public final class StatusPresentation {
         if(state.light()>0) rows.add(row("light_bleeding",Component.translatable("status.minecrafteft.light_bleeding").append(" ×"+state.light()),-1,"light_bleeding"));
         if(state.heavy()>0) rows.add(row("heavy_bleeding",Component.translatable("status.minecrafteft.heavy_bleeding").append(" ×"+state.heavy()),-1,"heavy_bleeding"));
         for(int ticks:state.wounds()) rows.add(row("fresh_wound",Component.translatable("status.minecrafteft.fresh_wound"),ticks,"fresh_wound"));
-        if(state.arm()) rows.add(row("fracture",Component.translatable("status.minecrafteft.fracture_arm"),-1,"fracture_arm"));
-        if(state.leg()) rows.add(row("fracture",Component.translatable("status.minecrafteft.fracture_leg"),-1,"fracture_leg"));
+        if(state.arm()) rows.add(row("fracture",Component.translatable("status.minecrafteft.fracture_arm").append(" ×"+state.armStacks()),-1,"fracture_arm"));
+        if(state.leg()) rows.add(row("fracture",Component.translatable("status.minecrafteft.fracture_leg").append(" ×"+state.legStacks()),-1,"fracture_leg"));
         if(state.painTicks()>0) rows.add(row("on_painkillers",Component.translatable("status.minecrafteft.on_painkillers"),state.painTicks(),"on_painkillers"));
         var resources=state.resources();
         if(resources.dehydrated()) rows.add(row("dehydration",Component.translatable("status.minecrafteft.dehydration"),resources.dehydrationTicks(),"dehydration"));
@@ -129,7 +129,7 @@ public final class StatusPresentation {
         list(g,state,x,y,width,height,scroll,mx,my,scale,ox,oy,true);
     }
     public static void list(GuiGraphics g,StatusState state,int x,int y,int width,int height,int scroll,int mx,int my,double scale,double ox,double oy,boolean closeButton) {
-        LoadoutPanel.box(g,x,y,width,height);
+        InventoryFrame.panel(g,x,y,width,height);
         LoadoutPanel.small(g,Component.translatable("screen.minecrafteft.status_list").getString(),x+4,y+5,.6F,0xFFE5EDF3);
         if(closeButton) button(g,x+width-10,y+4,true);
         int viewport=height-19;

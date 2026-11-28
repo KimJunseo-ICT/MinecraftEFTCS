@@ -15,7 +15,7 @@ final class MenuVitals {
         double hp=state==null?100:state.health(),fraction=hp/VitalState.MAX_HEALTH;
         double stamina=state==null?VitalState.MAX_STAMINA:state.stamina();
         int color=fraction>.5?0xFFB8D9BD:fraction>.2?0xFFE5C86B:0xFFEF615A;
-        LoadoutPanel.box(g,x,y,width,height);
+        InventoryFrame.panel(g,x,y,width,height);
         int waveform=detailed?72:31,margin=detailed?8:5;
         int traceX=x+margin,traceY=y+4,traceW=width-margin*2;
         g.fill(traceX,traceY,traceX+traceW,traceY+waveform,0xFF152029);

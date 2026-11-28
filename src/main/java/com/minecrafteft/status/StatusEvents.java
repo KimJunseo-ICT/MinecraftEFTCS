@@ -63,26 +63,28 @@ public final class StatusEvents {
     public static void injured(ServerPlayer player,DamageSource source) {
         if(player.isCreative() || player.isSpectator()) return;
         var state=StatusProvider.of(player);if(state==null) return;
-        int fracturesBefore=(state.arm()?1:0)+(state.leg()?1:0);
+        int fracturesBefore=state.fractures();
         // TACZ armor-piercing and ordinary damage parts are one hit, not two injury rolls.
         var impact=GUN_HITS.get(source);
         if(impact!=null && impact.processed) return;
         if(impact!=null) impact.processed=true;
         boolean fall=source.is(DamageTypeTags.IS_FALL);
+        boolean gun=impact!=null || source.getDirectEntity() instanceof com.tacz.guns.entity.EntityKineticBullet;
+        boolean melee=source.getDirectEntity()==source.getEntity() && (source.is(DamageTypes.PLAYER_ATTACK)
+                || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO));
         boolean attack=source.getEntity()!=player && source.getEntity() instanceof LivingEntity
-                && (impact!=null || source.is(DamageTypeTags.IS_PROJECTILE)
-                || source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO));
-        if(attack || fall) state.reopen(true,()->player.getRandom().nextDouble());
+                && (gun || melee || source.is(DamageTypeTags.IS_PROJECTILE));
+        if(attack || fall) state.reopen(fall?StatusState.WoundTrigger.FALL:StatusState.WoundTrigger.ATTACK,()->player.getRandom().nextDouble());
         if(attack) {
             if(player.getRandom().nextDouble()<.10) state.addLight();
             if(player.getRandom().nextDouble()<.03) state.addHeavy();
-            if(player.getRandom().nextDouble()<.01) state.fracture(player.getRandom().nextDouble());
+            if((gun || melee) && player.getRandom().nextDouble()<(gun?.03:.10)) state.fractureArm();
         }
         if(fall) {
             float height=FALLS.getOrDefault(player,player.fallDistance);FALLS.remove(player);
             if(player.getRandom().nextDouble()<StatusState.fallChance(height)) state.fractureLeg();
         }
-        int fracturesAfter=(state.arm()?1:0)+(state.leg()?1:0);
+        int fracturesAfter=state.fractures();
         if(fracturesAfter>fracturesBefore) com.minecrafteft.profile.ProfileData.get(player).increment(player,"Fractures",fracturesAfter-fracturesBefore);
         sync(player);
     }

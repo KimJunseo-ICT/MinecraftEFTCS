@@ -18,7 +18,9 @@ public final class DogtagItem extends Item {
     public static void recordDeath(ItemStack stack,LivingEntity victim,net.minecraft.world.damagesource.DamageSource source,net.minecraft.resources.ResourceLocation gunId) {
         var data=stack.getOrCreateTag();
         data.remove("GunId");data.remove("Cause");data.remove("Killer");data.remove("StatusCause");
-        data.putInt("Level",1);
+        int level=victim instanceof net.minecraft.server.level.ServerPlayer player
+                ? Math.max(1,com.minecrafteft.profile.ProfileData.get(player).player(player).getInt("Level")) : 1;
+        data.putInt("Level",level);
         data.putString("DeathTime",java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("uuuu/MM/dd HH:mm:ss",java.util.Locale.ROOT)));
         var statusCause=com.minecrafteft.status.StatusDamage.from(source);
         if(statusCause!=null) {

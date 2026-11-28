@@ -70,8 +70,8 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
             if (!slot.isActive()) continue;
             int slotX = x + slot.x;
             int slotY = y + slot.y;
-            graphics.fill(slotX - 1, slotY - 1, slotX + 17, slotY + 17, 0xFF69737B);
-            graphics.fill(slotX, slotY, slotX + 16, slotY + 16, 0xFF252D34);
+            graphics.fill(slotX - 1, slotY - 1, slotX + 17, slotY + 17, 0xFF637A7B);
+            graphics.fill(slotX, slotY, slotX + 16, slotY + 16, 0xFF182931);
         }
 
         enableGridScissor(graphics);
@@ -94,7 +94,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
                     if (row == 0 && column == 0) continue;
                     int cellX = leftPos + slot.x + column * 18;
                     int cellY = topPos + slot.y + row * 18;
-                    graphics.fill(cellX, cellY, cellX + 16, cellY + 16, 0xFF303A43);
+                    graphics.fill(cellX, cellY, cellX + 16, cellY + 16, 0xFF243840);
                 }
             }
         }
@@ -151,8 +151,8 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         int x = leftPos + stashX - 18;
         int y = topPos + StashMenu.GRID_Y + (index==0?0:index-firstCategory) * 17;
         boolean hovered = mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 15;
-        graphics.fill(x, y, x + 16, y + 15, selected ? 0xFF64FF35 : hovered ? 0xFFB7C9D4 : 0xFF69737B);
-        graphics.fill(x + 1, y + 1, x + 15, y + 14, selected ? 0xFF23442C : 0xFF252D34);
+        graphics.fill(x, y, x + 16, y + 15, selected ? 0xFF64FF35 : hovered ? 0xFFB7C9D4 : 0xFF637A7B);
+        graphics.fill(x + 1, y + 1, x + 15, y + 14, selected ? 0xFF23442C : 0xFF182931);
         if (index > 0) {
             CategoryIconRenderer.draw(graphics,CATEGORIES[index-1],x+1,y+1,14,13);
             return;
@@ -705,7 +705,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         graphics.pose().translate(0, 0, CASE_LAYER);
         graphics.fill(caseX + 3, caseY + 3, caseX + caseWidth() + 3, caseY + caseHeight() + 3, 0x99000000);
         graphics.fill(caseX, caseY, caseX + caseWidth(), caseY + caseHeight(), 0xFF929DA5);
-        graphics.fill(caseX + 1, caseY + 1, caseX + caseWidth() - 1, caseY + caseHeight() - 1, 0xFF111820);
+        InventoryFrame.grid(graphics,caseX+1,caseY+1,caseWidth()-2,caseHeight()-2);
         graphics.fill(caseX + 1, caseY + 1, caseX + caseWidth() - 1, caseY + 19, 0xFF35434E);
         Component name = menu.isBackpackOpen() ? Component.literal("LBT-8005A") : Component.translatable("block.minecrafteft." + menu.openCaseKind().id());
         float nameScale = Math.min(1F, (caseWidth() - (menu.isBackpackOpen() ? 48F : 70F)) / Math.max(1, font.width(name)));
@@ -719,8 +719,8 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
         graphics.drawString(font, "×", caseX + caseWidth() - 13, caseY + 5, closeHover ? 0xFFFF7878 : 0xFFE8EDF2, false);
         for (int row = 0; row < caseVisibleRows(); row++) for (int column = 0; column < menu.openColumns(); column++) {
             int x = caseX + 5 + column * 18, y = caseY + 24 + row * 18;
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF69737B);
-            graphics.fill(x, y, x + 16, y + 16, 0xFF252D34);
+            graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF637A7B);
+            graphics.fill(x, y, x + 16, y + 16, 0xFF182931);
         }
         caseScissor(graphics);
         try {
@@ -734,7 +734,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
                 int border = !highlightedCategory.isEmpty() && highlightedCategory.equals(StashMenu.gunCategory(stack))
                         ? 0xFF64FF35 : 0xFF929DA5;
                 graphics.fill(x - 1, y - 1, x + w * 18 - 1, y + h * 18 - 1, border);
-                graphics.fill(x, y, x + w * 18 - 2, y + h * 18 - 2, 0xFF252D34);
+                graphics.fill(x, y, x + w * 18 - 2, y + h * 18 - 2, 0xFF182931);
                 renderFootprintPreview(graphics, stack, x + 1, y + 1, w * 18 - 4, h * 18 - 4);
                 if (stack.getCount() > 1) graphics.renderItemDecorations(font, stack, x, y);
             }
@@ -823,7 +823,7 @@ public final class StashScreen extends AbstractContainerScreen<StashMenu> {
                 int border = !highlightedCategory.isEmpty() && highlightedCategory.equals(StashMenu.gunCategory(stack))
                         ? 0xFF64FF35 : 0xFF929DA5;
                 graphics.fill(itemX - 1, itemY - 1, itemX + itemWidth, itemY + itemHeight, border);
-                graphics.fill(itemX, itemY, itemX + itemWidth - 1, itemY + itemHeight - 1, 0xFF252D34);
+                graphics.fill(itemX, itemY, itemX + itemWidth - 1, itemY + itemHeight - 1, 0xFF182931);
                 renderFootprintPreview(graphics, stack, itemX + 1, itemY + 1,
                         itemWidth - 2, itemHeight - 2, menu.isOpenCaseStorageIndex(menu.storageIndexForViewSlot(slot.viewSlot())));
                 graphics.renderItemDecorations(font, stack,

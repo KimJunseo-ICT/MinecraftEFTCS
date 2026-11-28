@@ -13,7 +13,9 @@ import net.minecraftforge.network.NetworkHooks;
 
 /** A temporary visual decal, not a block: cannot displace terrain or become an item. */
 public final class BloodMarkEntity extends Entity {
-    public BloodMarkEntity(EntityType<? extends BloodMarkEntity> type,Level level) { super(type,level);noPhysics=true; }
+    private static final int LIFETIME=5*60*20;
+    private long expiresAt;
+    public BloodMarkEntity(EntityType<? extends BloodMarkEntity> type,Level level) { super(type,level);noPhysics=true;expiresAt=level.getGameTime()+LIFETIME; }
     public static void leave(ServerPlayer player) {
         var start=player.position().add(0,.15,0);
         var hit=player.level().clip(new ClipContext(start,start.add(0,-3,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
@@ -21,10 +23,10 @@ public final class BloodMarkEntity extends Entity {
         var mark=new BloodMarkEntity(ModContent.BLOOD_MARK.get(),player.level());
         mark.setPos(hit.getLocation().add(0,.006,0));player.level().addFreshEntity(mark);
     }
-    @Override public void tick() { super.tick();if(!level().isClientSide && tickCount>=1200) discard(); }
+    @Override public void tick() { super.tick();if(!level().isClientSide && level().getGameTime()>=expiresAt) discard(); }
     @Override protected void defineSynchedData() { }
-    @Override protected void readAdditionalSaveData(CompoundTag tag) { }
-    @Override protected void addAdditionalSaveData(CompoundTag tag) { }
+    @Override protected void readAdditionalSaveData(CompoundTag tag) { if(tag.contains("ExpiresAt")) expiresAt=tag.getLong("ExpiresAt"); }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) { tag.putLong("ExpiresAt",expiresAt); }
     @Override public boolean isPickable() { return false; }
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
 }

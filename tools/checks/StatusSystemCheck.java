@@ -25,7 +25,7 @@ public final class StatusSystemCheck {
                 if(t<1199) check(energy==0,"heavy energy starts after one minute");
                 if(t<59) check(blood==0,"blood starts after three seconds");
             }
-            check(energy==6 && blood==20 && cues==7,"heavy energy, decal interval and batched cues");
+            check(energy==8 && blood==20 && cues==7,"heavy energy, decal interval and batched cues");
             close(damage,60*(1+(stacks-1)/8D),"heavy per-second loss continues");
         }
         var state=bleeding(3,3);check(!state.addLight() && !state.addHeavy(),"both bleeding types cap at three");
@@ -45,20 +45,21 @@ public final class StatusSystemCheck {
         for(int i=0;i<4;i++) jumping.jump(()->0);check(jumping.light()==0,"first four jumps do not roll");
         jumping.jump(()->0);check(jumping.light()==1 && jumping.wounds().isEmpty(),"fifth jump can reopen a wound");
         var hit=bleeding(0,2);hit.cureHeavy();hit.cureHeavy();
-        hit.reopen(true,()->.031);check(hit.heavy()==0,"fresh wound hit chance is three percent");
-        var rolls=new ArrayDeque<>(List.of(.029,.031));hit.reopen(true,()->rolls.removeFirst());
+        hit.reopen(StatusState.WoundTrigger.FALL,()->.031);check(hit.heavy()==0,"fresh wound fall chance is three percent");
+        var rolls=new ArrayDeque<>(List.of(.099,.101));hit.reopen(StatusState.WoundTrigger.ATTACK,rolls::removeFirst);
         check(hit.heavy()==1 && hit.wounds().size()==1,"separate wounds make independent hit rolls");
-        var capped=bleeding(3,1);capped.cureHeavy();capped.reopen(false,()->0);check(capped.wounds().size()==1,"full bleeding cap does not destroy a wound");
+        var capped=bleeding(3,1);capped.cureHeavy();capped.reopen(StatusState.WoundTrigger.MOVEMENT,()->0);check(capped.wounds().size()==1,"full bleeding cap does not destroy a wound");
         for(double[] pair:new double[][]{{2.99,0},{3,.01},{4.99,.01},{5,.1},{7.99,.1},{8,.35},{11.99,.35},{12,.7},{100,.7}})
             close(StatusState.fallChance(pair[0]),pair[1],"fall probability boundary");
         var broken=new StatusState();broken.fracture(.59);check(broken.arm() && !broken.leg(),"first arm fracture probability");
-        close(broken.useMultiplier(),1.5,"arm delay");broken.fracture(0);check(broken.leg() && !broken.fracture(1),"second fracture is other limb and capped");
+        close(broken.useMultiplier(),1.5,"arm delay");broken.fracture(0);check(broken.leg() && broken.fractureLeg() && !broken.fractureLeg(),"leg capped at two stacks");
         check(broken.sprintBlocked(),"leg blocks sprint without painkillers");broken.painkillers();close(broken.useMultiplier(),1.25,"painkiller arm mitigation");
         check(!broken.sprintBlocked(),"painkillers unlock sprint");
-        for(int t=0;t<14;t++) close(broken.tick(true,()->1).damage(),0,"no early leg running damage");
-        close(broken.tick(true,()->1).damage(),.5,"leg damage at fifteen ticks");
-        broken.tick(false,()->1);for(int t=0;t<14;t++) close(broken.tick(true,()->1).damage(),0,"leg running timer resets on stop");
+        for(int t=0;t<37;t++) close(broken.tick(true,()->1).damage(),0,"no early leg running damage");
+        close(broken.tick(true,()->1).damage(),.5,"leg damage after the first 37.5-tick interval");
+        broken.tick(false,()->1);for(int t=0;t<37;t++) close(broken.tick(true,()->1).damage(),0,"leg running timer resets on stop");
         broken.painkillers();check(broken.painTicks()==1600,"redose refreshes rather than stacks");
+        broken.splint();check(broken.legStacks()==1 && broken.arm(),"one splint removes one stack");
         broken.splint();check(!broken.leg() && broken.arm(),"splint prioritizes leg");broken.splint();check(!broken.arm() && !broken.splint(),"splint removes only existing fractures");
         for(int t=0;t<1600;t++) broken.tick(false,()->1);check(broken.painTicks()==0,"painkillers expire in eighty seconds");
         var original=bleeding(2,3);original.cureHeavy();original.fracture(0);original.painkillers();

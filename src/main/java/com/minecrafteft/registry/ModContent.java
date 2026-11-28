@@ -31,7 +31,7 @@ public final class ModContent {
     public static final RegistryObject<net.minecraft.world.entity.EntityType<com.minecrafteft.status.BloodMarkEntity>> BLOOD_MARK=
             ENTITIES.register("blood_mark",()->net.minecraft.world.entity.EntityType.Builder
                     .<com.minecrafteft.status.BloodMarkEntity>of(com.minecrafteft.status.BloodMarkEntity::new,net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(.7F,.02F).clientTrackingRange(10).updateInterval(60).noSave().noSummon().build("minecrafteft:blood_mark"));
+                    .sized(.7F,.02F).clientTrackingRange(10).updateInterval(60).noSummon().build("minecrafteft:blood_mark"));
     public static final RegistryObject<net.minecraft.world.item.Item> IFAK_MEDIKIT =
             ITEMS.register("ifak_medikit", () -> new com.minecrafteft.medical.MedikitItem(com.minecrafteft.medical.MedikitType.IFAK));
     public static final RegistryObject<net.minecraft.world.item.Item> AI2_MEDIKIT =

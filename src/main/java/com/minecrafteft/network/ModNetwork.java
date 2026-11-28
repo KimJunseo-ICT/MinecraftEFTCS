@@ -8,7 +8,7 @@ import com.minecrafteft.MinecraftEFTMod;
 import java.util.Optional;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "16";
+    private static final String PROTOCOL = "17";
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(MinecraftEFTMod.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL)

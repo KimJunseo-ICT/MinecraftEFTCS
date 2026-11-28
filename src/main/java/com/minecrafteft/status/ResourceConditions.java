@@ -34,6 +34,10 @@ public final class ResourceConditions {
     public int dehydrationTicks() { return dehydration.remaining(); }
     public int malnutritionTicks() { return malnutrition.remaining(); }
     public int fatigue() { return fatigue; }
+    public void addFatigue() {
+        if(fatigue<Integer.MAX_VALUE) fatigue++;
+        fatigueTicks=3600;
+    }
     public int fatigueTicks() { return fatigueTicks; }
     public double energyMultiplier() { return 1+.10*fatigue; }
     public record Damage(double dehydration,double malnutrition) { }
@@ -44,7 +48,7 @@ public final class ResourceConditions {
         else if(seenDanger && spent && before>VitalState.RED_STAMINA && danger) {
             if(leftDanger && !recoveredPastThirty) {
                 hidden++;hiddenAge=0;
-                if(hidden==4) { hidden=0;fatigue=fatigue==Integer.MAX_VALUE?fatigue:fatigue+1;fatigueTicks=3600; }
+                if(hidden==4) { hidden=0;addFatigue(); }
             }
             leftDanger=false;recoveredPastThirty=false;
         }
