@@ -23,6 +23,7 @@ final class SurvivalNotesView {
     private EditBox search;
     private Pane dragging;
     private double grab;
+    private int dividerY=-1;
     private record Line(int x,int y,FormattedCharSequence text,int color) { }
 
     private static final class Pane {
@@ -94,15 +95,17 @@ final class SurvivalNotesView {
     }
     private void rebuildDetail() {
         lines.clear();
+        dividerY=-1;
         int y=7;
         if(selected!=null) {
-            y=Math.max(32,paragraph(Component.literal(selected.title()).withStyle(s->s.withBold(true)),34,y,TEXT)+3);
-            var meta=Component.empty();
-            if(selected.risk!=SurvivalNote.Risk.NONE) meta.append(text("risk")).append(" · ")
-                    .append(Component.literal(selected.risk.label).withStyle(s->s.withColor(selected.risk.color))).append("  |  ");
-            meta.append(text("type")).append(" · ").append(text("category")).append(" › ").append(text(selected.group));
-            y=paragraph(meta,7,y,MUTED)+7;
+            int titleBottom=paragraph(Component.literal(selected.title()).withStyle(s->s.withBold(true)),52,12,TEXT);
+            var meta=Component.empty().append(text("type")).append(" · ").append(text("category")).append(" › ").append(text(selected.group));
+            if(selected.risk!=SurvivalNote.Risk.NONE) meta.append("  |  ").append(text("risk")).append(" · ")
+                    .append(Component.literal(selected.risk.label).withStyle(s->s.withColor(selected.risk.color)));
+            y=Math.max(57,paragraph(meta,52,Math.max(26,titleBottom+2),MUTED)+9);
             y=paragraph(selected.field("desc"),7,y,TEXT);
+            dividerY=y+8;
+            y=dividerY+1;
             y=paragraph(selected.field("cause"),7,section("cause",y),TEXT);
             y=paragraph(selected.field("duration"),7,section("duration",y),TEXT);
             y=section("details",y);
@@ -114,7 +117,7 @@ final class SurvivalNotesView {
     void render(GuiGraphics g,int mx,int my,float partial) {
         categories.frame(g);entries.frame(g);detail.frame(g);
         categories.clip(g);
-        button(g,categories,0,"on_painkillers",text("category").getString(),true,mx,my);
+        button(g,categories,0,"status_effect",text("category").getString(),true,mx,my);
         g.disableScissor();categories.thumb(g);
         search.render(g,mx,my,partial);
         entries.clip(g);
@@ -131,7 +134,12 @@ final class SurvivalNotesView {
         g.disableScissor();entries.thumb(g);
         detail.clip(g);
         int x=detail.bounds.left(),base=detail.bounds.top()-detail.scroll;
-        if(selected!=null && base+29>=detail.bounds.top()) StatusPresentation.icon(g,selected.icon,x+6,base+5,23,1);
+        if(selected!=null && base+46>=detail.bounds.top()) StatusPresentation.icon(g,selected.icon,x+8,base+8,38,1);
+        if(dividerY>=0) {
+            int lineY=base+dividerY;
+            if(lineY>=detail.bounds.top() && lineY<detail.bounds.bottom())
+                g.fill(x+6,lineY,detail.bounds.right()-7,lineY+1,0xFFD6E5E1);
+        }
         for(var line:lines) {
             int y=base+line.y;
             if(y+font.lineHeight>=detail.bounds.top() && y<detail.bounds.bottom())

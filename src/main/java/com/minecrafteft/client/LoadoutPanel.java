@@ -32,6 +32,7 @@ public final class LoadoutPanel {
     private int panelWidth() { return renewed?608:compact?WIDTH-54:WIDTH; }
     private int rightX() { return x+(renewed?86:compact?-54:0); }
     private int rightWidth() { return renewed?282:204; }
+    private int viewportTop() { return renewed?5:29; }
     private int bottom() { return renewed?267:263; }
     public void draw(GuiGraphics g,int x,int y,int mouseX,int mouseY,double scale,double ox,double oy,ItemStack carried) {
         healthMouseX=mouseX;healthMouseY=mouseY;
@@ -56,24 +57,25 @@ public final class LoadoutPanel {
         fixed(g,slots.melee,x+(compact?128:150),y+230,compact?36:68,34,"melee",mouseX,mouseY);
         }
         int rx=rightX();
-        InventoryFrame.panel(g,rx+228,y+28,rightWidth(),bottom()-27);
+        InventoryFrame.panel(g,rx+228,y+viewportTop()-1,rightWidth(),bottom()-viewportTop()+2);
         var state=LoadoutState.of(slots.player);int bagHeight=state.backpack.size().height()*18;
-        int bagTop=renewed?140:128;
+        int bagTop=renewed?120:128;
         int secureTop=bagTop+Math.max(38,bagHeight)+6;
         int recoveryTop=secureTop+Math.max(42,state.secure.size().height()*18)+18;
         boolean recovery=slots.recovery.stream().anyMatch(Slot::hasItem);
         maxScroll=Math.max(0,(recovery?recoveryTop+91:secureTop+Math.max(38,state.secure.size().height()*18))-bottom());
         scroll=Math.min(scroll,maxScroll);
-        scissor(g,rx+230,y+29,rx+228+rightWidth()-5,y+bottom());
+        scissor(g,rx+230,y+viewportTop(),rx+228+rightWidth()-5,y+bottom());
         try {
-            text(g,"pockets",rx+236,y+35-scroll,.8F,0xFFB8C4CE);
+            text(g,"pockets",rx+236,y+(renewed?12:35)-scroll,.8F,0xFFB8C4CE);
             for(int i=0;i<6;i++) {
                 int pitch=renewed?38:29;
-                Slot slot=slots.hotbar.get(i+3);cell(g,slot,rx+236+i*pitch,y+49-scroll,renewed?34:26,renewed?27:23,mouseX,mouseY);
-                small(g,Integer.toString(i+4),rx+238+i*pitch,y+50-scroll,.55F,0xFF97A6B4);
+                int slotTop=renewed?27:49;
+                Slot slot=slots.hotbar.get(i+3);cell(g,slot,rx+236+i*pitch,y+slotTop-scroll,renewed?34:26,renewed?27:23,mouseX,mouseY);
+                small(g,Integer.toString(i+4),rx+238+i*pitch,y+slotTop+1-scroll,.55F,0xFF97A6B4);
             }
-            fixed(g,slots.offhand,rx+236,y+(renewed?88:82)-scroll,renewed?36:32,30,"offhand",mouseX,mouseY);
-            int toggleY=y+(renewed?131:119)-scroll;
+            fixed(g,slots.offhand,rx+236,y+(renewed?68:82)-scroll,renewed?36:32,30,"offhand",mouseX,mouseY);
+            int toggleY=y+(renewed?111:119)-scroll;
             g.fill(rx+236,toggleY,rx+246,toggleY+8,state.hideBackpack?0xFF7CBA8D:0xFF48525C);
             text(g,"backpack_visibility",rx+250,toggleY,.65F,0xFFAFBCC6);
             fixed(g,slots.bag,rx+236,y+bagTop-scroll,36,38,"backpack",mouseX,mouseY);
@@ -85,33 +87,34 @@ public final class LoadoutPanel {
                 for(int i=0;i<36;i++) cell(g,slots.recovery.get(i),rx+236+i%10*18,y+recoveryTop+13+i/10*18-scroll,16,16,mouseX,mouseY);
             }
         } finally { g.disableScissor(); }
-        int track=bottom()-33,barX=rx+228+rightWidth()-4;
-        g.fill(barX,y+31,barX+2,y+31+track,0xFF29343E);
-        int thumb=maxScroll==0?track:Math.max(18,track*(bottom()-29)/(bottom()-29+maxScroll));
-        int thumbY=y+31+(maxScroll==0?0:(track-thumb)*scroll/maxScroll);
+        int trackTop=viewportTop()+2,track=bottom()-trackTop-2,barX=rx+228+rightWidth()-4;
+        g.fill(barX,y+trackTop,barX+2,y+trackTop+track,0xFF29343E);
+        int visible=bottom()-viewportTop();
+        int thumb=maxScroll==0?track:Math.max(18,track*visible/(visible+maxScroll));
+        int thumbY=y+trackTop+(maxScroll==0?0:(track-thumb)*scroll/maxScroll);
         g.fill(barX,thumbY,barX+2,thumbY+thumb,0xFF91A5B0);
         g.pose().popPose();
     }
     private void drawRenewed(GuiGraphics g,int mx,int my) {
-        if(healthMode) MenuVitals.draw(g,slots.player,x+12,y+28,152,240,true);
+        if(healthMode) MenuVitals.draw(g,slots.player,x+12,y+4,160,263,true);
         else {
-            fixed(g,slots.hotbar.get(1),x+12,y+28,152,52,"primary1",mx,my);
-            fixed(g,slots.hotbar.get(2),x+12,y+85,152,52,"primary2",mx,my);
-            fixed(g,slots.hotbar.get(0),x+12,y+142,92,30,"sidearm",mx,my);
-            fixed(g,slots.melee,x+110,y+142,54,30,"melee",mx,my);
-            fixed(g,slots.dogtag,x+116,y+184,48,48,"dogtag",mx,my);
+            fixed(g,slots.hotbar.get(1),x+12,y+4,160,72,"primary1",mx,my);
+            fixed(g,slots.hotbar.get(2),x+12,y+84,160,70,"primary2",mx,my);
+            fixed(g,slots.hotbar.get(0),x+12,y+162,98,42,"sidearm",mx,my);
+            fixed(g,slots.melee,x+116,y+162,56,42,"melee",mx,my);
         }
-        InventoryFrame.panel(g,x+168,y+28,80,144);scissor(g,x+169,y+29,x+247,y+171);
-        try { InventoryScreen.renderEntityInInventoryFollowsMouse(g,x+208,y+165,59,x+208-mx,y+88-my,slots.player); }
+        fixed(g,slots.dogtag,x+270,y+4,30,32,"dogtag",mx,my);
+        InventoryFrame.panel(g,x+176,y+4,92,168);scissor(g,x+177,y+5,x+267,y+171);
+        try { InventoryScreen.renderEntityInInventoryFollowsMouse(g,x+222,y+165,68,x+222-mx,y+88-my,slots.player); }
         finally { g.disableScissor(); }
         String[] armor={"head","chest","legs","feet"};
-        for(int i=0;i<4;i++) fixed(g,slots.armor.get(i),x+252,y+28+i*37,44,33,armor[i],mx,my);
+        for(int i=0;i<4;i++) fixed(g,slots.armor.get(i),x+270,y+42+i*33,30,30,armor[i],mx,my);
         if(healthMode || statusOpen) {
-            StatusPresentation.list(g,com.minecrafteft.status.StatusProvider.of(slots.player),x+168,y+184,128,84,statusScroll,mx,my,scale,offsetX,offsetY,!healthMode);
+            StatusPresentation.list(g,com.minecrafteft.status.StatusProvider.of(slots.player),x+176,y+180,124,80,statusScroll,mx,my,scale,offsetX,offsetY,!healthMode);
         } else {
-            MenuVitals.draw(g,slots.player,x+168,y+184,128,84,false);
-            StatusPresentation.button(g,x+286,y+188,false);
-            if(mx>=x+286 && mx<x+293 && my>=y+188 && my<y+195)
+            MenuVitals.draw(g,slots.player,x+176,y+180,124,80,false);
+            StatusPresentation.button(g,x+290,y+184,false);
+            if(mx>=x+290 && mx<x+297 && my>=y+184 && my<y+191)
                 g.renderTooltip(Minecraft.getInstance().font,Component.translatable("screen.minecrafteft.status_details"),mx,my);
         }
     }
@@ -120,7 +123,9 @@ public final class LoadoutPanel {
                 (int)Math.floor(offsetX+right*scale),(int)Math.floor(offsetY+bottom*scale));
     }
     private void fixed(GuiGraphics g,Slot slot,int x,int y,int w,int h,String label,int mx,int my) {
-        InventoryFrame.panel(g,x,y,w,h);
+        // Enlarging a weapon slot must keep its original solid equipment background.
+        g.fill(x,y,x+w,y+h,0xFF637A7B);
+        g.fill(x+1,y+1,x+w-1,y+h-1,0xFF182931);
         String caption=Component.translatable("loadout.minecrafteft."+label).getString();
         String key=keyFor(label);
         var font=Minecraft.getInstance().font;
@@ -189,27 +194,27 @@ public final class LoadoutPanel {
         for(int i=hits.size()-1;i>=0;i--) if(hits.get(i).contains(mx,my)) return hits.get(i).slot;
         return null;
     }
-    public boolean inside(double mx,double my) { return mx>=x+4 && mx<x+panelWidth() && my>=y+22 && my<y+HEIGHT; }
-    public boolean insideViewport(double mx,double my) { return mx>=rightX()+230 && mx<rightX()+228+rightWidth() && my>=y+29 && my<y+bottom(); }
+    public boolean inside(double mx,double my) { return mx>=x+4 && mx<x+panelWidth() && my>=y+(renewed?4:22) && my<y+HEIGHT; }
+    public boolean insideViewport(double mx,double my) { return mx>=rightX()+230 && mx<rightX()+228+rightWidth() && my>=y+viewportTop() && my<y+bottom(); }
     public boolean scroll(double mx,double my,double delta) {
         if(!compact && (statusOpen || healthMode) && overHealth(mx,my)) {
-            int max=Math.max(0,StatusPresentation.rows(com.minecrafteft.status.StatusProvider.of(slots.player)).size()*23-(renewed?65:80));
+            int max=Math.max(0,StatusPresentation.rows(com.minecrafteft.status.StatusProvider.of(slots.player)).size()*23-(renewed?61:80));
             statusScroll=Math.max(0,Math.min(max,statusScroll-(int)Math.signum(delta)*23));return true;
         }
         if(!insideViewport(mx,my)) return false;scroll=Math.max(0,Math.min(maxScroll,scroll-(int)Math.signum(delta)*18));return true;
     }
-    private boolean overHealth(double mx,double my) { return renewed?mx>=x+168 && mx<x+296 && my>=y+184 && my<y+268:mx>=x+12 && mx<x+94 && my>=y+73 && my<y+172; }
-    public boolean toggleAt(double mx,double my) { int top=y+(renewed?131:119)-scroll;return insideViewport(mx,my) && mx>=rightX()+236 && mx<rightX()+270 && my>=top && my<top+8; }
+    private boolean overHealth(double mx,double my) { return renewed?mx>=x+176 && mx<x+300 && my>=y+180 && my<y+260:mx>=x+12 && mx<x+94 && my>=y+73 && my<y+172; }
+    public boolean toggleAt(double mx,double my) { int top=y+(renewed?111:119)-scroll;return insideViewport(mx,my) && mx>=rightX()+236 && mx<rightX()+270 && my>=top && my<top+8; }
     public boolean beginDrag(double mx,double my) {
         if(!compact && overHealth(mx,my)) {
-            int bx=x+(renewed?286:84),by=y+(renewed?188:77);
+            int bx=x+(renewed?290:84),by=y+(renewed?184:77);
             if(!healthMode && mx>=bx && mx<bx+7 && my>=by && my<by+7) { statusOpen=!statusOpen;statusScroll=0; }
             return true;
         }
-        if(mx<rightX()+228+rightWidth()-6 || mx>=rightX()+228+rightWidth()+2 || my<y+29 || my>=y+bottom()) return false;
+        if(mx<rightX()+228+rightWidth()-6 || mx>=rightX()+228+rightWidth()+2 || my<y+viewportTop() || my>=y+bottom()) return false;
         dragging=true;drag(mx,my);return true;
     }
-    public boolean drag(double mx,double my) { if(!dragging) return false;scroll=(int)(Math.max(0,Math.min(1,(my-y-31)/(bottom()-33)))*maxScroll);return true; }
+    public boolean drag(double mx,double my) { if(!dragging) return false;int top=viewportTop()+2;scroll=(int)(Math.max(0,Math.min(1,(my-y-top)/(bottom()-top-2)))*maxScroll);return true; }
     public boolean release() { boolean was=dragging;dragging=false;return was; }
     public static void stack(GuiGraphics g,ItemStack stack,int x,int y,int w,int h) {
         if(stack.isEmpty() || w<=0 || h<=0) return;

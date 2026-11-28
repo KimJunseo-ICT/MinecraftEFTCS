@@ -2,8 +2,6 @@ package com.minecrafteft.client;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.text.Normalizer;
@@ -26,8 +24,7 @@ enum SurvivalNote {
         final int color;
         Risk(String label,int color) { this.label=label;this.color=color; }
     }
-    private static final List<SurvivalNote> ORDER=Arrays.stream(values())
-            .sorted(Comparator.comparing(SurvivalNote::name).reversed()).toList();
+    private static final List<SurvivalNote> ORDER=List.of(values());
     private static final Pattern LINK=Pattern.compile("\\{(SE_\\d{2})}");
     final String icon,korean,english,group;
     final Risk risk;
